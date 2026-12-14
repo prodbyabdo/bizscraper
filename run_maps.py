@@ -39,6 +39,7 @@ def main():
     ap.add_argument("--passes", type=int, default=2, help="re-run failed batches up to N passes")
     ap.add_argument("--depth", type=int, default=5)
     ap.add_argument("--email", action="store_true")
+    ap.add_argument("--reviews", action="store_true", help="also collect review text (gosom -extra-reviews)")
     ap.add_argument("--min-free-gb", type=float, default=3.0)
     ap.add_argument("--kill-below-gb", type=float, default=1.2,
                     help="kill the running batch if free RAM falls under this mid-batch")
@@ -94,6 +95,8 @@ def run_file(a, queries, ran):
                "-c", str(c), "-exit-on-inactivity", "3m"]
         if a.email:
             cmd.append("-email")
+        if a.reviews:
+            cmd.append("-extra-reviews")
         print(f"[{name} batch {i + 1}/{len(batches)}] {len(qs)} queries, -c {c}, free RAM {free:.1f} GB ...", flush=True)
         p = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         killed = False
