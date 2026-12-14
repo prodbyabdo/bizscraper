@@ -1,20 +1,24 @@
-"""Companies with bad Google reviews, from an area's master CSV.
+"""Companies with bad Google reviews, sorted worst first.
 
-    python export_bad_reviews.py [--area cairo_giza] [--max-rating 3.5] [--min-reviews 10]
+    python export_bad_reviews.py [--max-rating 3.5] [--min-reviews 10]      (area: BIZ_AREA / run.py --area)
 
-Writes data/exports/<Prefix>_Bad_Reviews_<date>.xlsx (never overwrites: _v2, _v3 ...).
+Uses <data>/review_lookup.csv and <data>/review_text.csv from review_lookup.py when they exist,
+else the master's own ratings. Writes <exports>/<Prefix>_Bad_Reviews_<date>.xlsx (never overwrites).
 """
 import argparse
 import re
+import sys
 from datetime import date
 from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).parent
-COLS = ["Company Name", "Sector", "Sub-Sector", "Google Rating", "Google Reviews", "Severity",
-        "Company Phone", "Company Email", "Company Website", "Company Address", "Governorate",
-        "Area", "Facebook", "Instagram", "Google Maps URL", "Place ID"]
+sys.path.insert(0, str(Path(__file__).parent))
+from settings import AREA, DATA, EXPORTS, MASTER  # noqa: E402
+
+COLS = ["Company Name", "Sector", "Sub-Sector", "Google Rating", "Google Reviews", "% Bad Reviews (1-2★)",
+        "Severity", "Top Complaints", "Company Phone", "Company Email", "Company Website", "Company Address",
+        "Governorate", "Area", "Facebook", "Instagram", "Google Maps URL"]
 
 
 def next_free(path: Path) -> Path:
@@ -31,32 +35,45 @@ def severity(r: float) -> str:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--area", default="cairo_giza")
     ap.add_argument("--max-rating", type=float, default=3.5)
     ap.add_argument("--min-reviews", type=int, default=10)
-    a = ap.parse_args()
+    a, _ = ap.parse_known_args()   # ignores run_maps options passed to the whole stage
 
-    src = ROOT / "data" / f"{a.area}_businesses.csv"
-    if not src.exists():
-        src = ROOT / "data" / a.area / f"{a.area}_businesses.csv"
-    df = pd.read_csv(src, dtype=str, keep_default_na=False)
-    df["Google Rating"] = pd.to_numeric(df["Google Rating"], errors="coerce")
-    df["Google Reviews"] = pd.to_numeric(df["Google Reviews"], errors="coerce")
-    df = df[(df["Google Rating"] <= a.max_rating) & (df["Google Reviews"] >= a.min_reviews)].copy()
+    df = pd.read_csv(MASTER, dtype=str, keep_default_na=False)
+    lk, tx = DATA / "review_lookup.csv", DATA / "review_text.csv"
+    if lk.exists():
+        r = pd.read_csv(lk, dtype=str, keep_default_na=False).set_index("place_key")
+        k = df["Place ID"]
+        df["Google Rating"] = k.map(r["rating"]).fillna(df["Google Rating"])
+        df["Google Reviews"] = k.map(r["reviews"]).fillna(df["Google Reviews"])
+        df["Google Maps URL"] = k.map(r["maps_url"]).replace("", pd.NA).fillna(df["Google Maps URL"])
+        df["% Bad Reviews (1-2★)"] = k.map(r["bad_pct"]).fillna("")
+    else:
+        df["% Bad Reviews (1-2★)"] = ""
+    df["Top Complaints"] = (df["Place ID"].map(pd.read_csv(tx, dtype=str, keep_default_na=False)
+                                               .set_index("place_key")["top_complaints"]).fillna("")
+                            if tx.exists() else "")
+    for c in ("Google Rating", "Google Reviews", "% Bad Reviews (1-2★)"):
+        df[c] = pd.to_numeric(df[c], errors="coerce")
+    df = df[(df["Google Rating"] > 0) & (df["Google Rating"] <= a.max_rating)
+            & (df["Google Reviews"] >= a.min_reviews)].copy()
     df["Severity"] = df["Google Rating"].map(severity)
-    df = df.sort_values(["Google Rating", "Google Reviews"], ascending=[True, False])
-    df = df.drop_duplicates("Place ID", keep="first") if df["Place ID"].ne("").all() else df
+    df = df.sort_values(["Google Rating", "% Bad Reviews (1-2★)", "Google Reviews"],
+                        ascending=[True, False, False])
+    # same business listed twice (e.g. Maps + directory): keep the first, worst-rated row
+    df = df.drop_duplicates(["Company Name", "Company Phone"], keep="first")
 
-    prefix = "".join(w.capitalize() for w in a.area.split("_"))
-    prefix = {"CairoGiza": "Cairo_Giza"}.get(prefix, prefix)
-    out = next_free(ROOT / "data" / "exports" / f"{prefix}_Bad_Reviews_{date.today()}.xlsx")
+    prefix = re.sub(r"_Business_Leads$", "", AREA.get("export_prefix", AREA["name"].title()))
+    EXPORTS.mkdir(parents=True, exist_ok=True)
+    out = next_free(EXPORTS / f"{prefix}_Bad_Reviews_{date.today()}.xlsx")
     with pd.ExcelWriter(out) as xw:
         df[COLS].to_excel(xw, sheet_name="Companies", index=False)
         summ = df.groupby(["Sector", "Severity"]).size().unstack(fill_value=0)
         summ["Total"] = summ.sum(axis=1)
         summ.to_excel(xw, sheet_name="Summary")
-    print(f"{len(df)} companies -> {out.name}")
+    print(f"{len(df)} companies -> {out}")
     print(df["Sector"].value_counts().to_string())
+    print(f"with complaints: {(df['Top Complaints'] != '').sum()}")
 
 
 if __name__ == "__main__":

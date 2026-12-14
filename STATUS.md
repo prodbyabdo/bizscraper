@@ -10,6 +10,18 @@
 - **Throwaway:** `data/exports/Cairo_Giza_Business_Leads_2026-12-11_v2.xlsx` is a test export. It
   has a since-removed "Owner Phone (likely)" column, so don't send it.
 
+## New job (14 Dec): companies with bad reviews
+- **Scope:** our existing Cairo/Giza data, enriched with Google review data and sorted worst first.
+  "Bad" means 3.5★ or lower with 10+ reviews.
+- **Done:** `data/exports/Cairo_Giza_Bad_Reviews_2026-12-14_v2.xlsx`, 1,225 companies from ratings we
+  already had. Not sent yet.
+- **Code:** `review_lookup.py` (rating lookup, star split, % bad, worst 1–2★ review text), the
+  `run.py reviews` stage and `export_bad_reviews.py`. `report.py` shows progress and ETA.
+  `scripts/pull_results.ps1` pulls status and exports from the server.
+- **To run:** on the server, `docker compose run -d --name bizscraper-job worker phones reviews -- ...`
+  (see `docs/SERVER_SETUP_PROMPT.md`). Size: ~22k phone + ~46k rating + ~1.3k review-text searches.
+  The laptop averaged 17.5 min per 20 searches, which is too slow, so it needs the server.
+
 ## Running or paused job: Google Maps phone search
 - **What it does:** looks up each master row that has no phone on Google Maps by name and area,
   26,272 searches in all, in this order: Real Estate, Big Retail, Clinics, Restaurants. Code is in
