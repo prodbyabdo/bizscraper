@@ -1,0 +1,18 @@
+# bizscraper - run anywhere Docker runs (laptop, VPS).
+#   docker compose build
+#   docker compose run --rm worker list
+#   docker compose run --rm worker all --area cairo_giza
+#   docker compose run --rm worker maps -- --max-batches 2
+# Keys come from .env, data stays in ./data on the host (gitignored).
+services:
+  worker:
+    build: .
+    image: bizscraper:latest
+    env_file: .env
+    environment:
+      BIZ_AREA: ${BIZ_AREA:-cairo_giza}
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config
+    init: true            # reaps Chromium child processes
+    shm_size: 1gb         # Chromium needs more than Docker's 64 MB default

@@ -1,0 +1,9 @@
+data/
+.env
+bin/
+.git/
+__pycache__/
+*.pyc
+*.log
+*.xlsx
+.venv/

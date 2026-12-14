@@ -1,0 +1,20 @@
+# Secrets - never commit
+.env
+*.key
+
+# Scraped output - contains personal contact data, never commit
+data/
+*.xlsx
+*.csv
+!gmaps_queries.csv
+
+# Google Maps scraper binary (download it, see README)
+bin/
+
+# Python / tools
+__pycache__/
+*.pyc
+.venv/
+venv/
+.firecrawl/
+*.log

@@ -1,0 +1,254 @@
+# Area settings for bizscraper. One file per area; pick it with  run.py --area cairo_giza  (or BIZ_AREA).
+# bbox = lon_min, lat_min, lon_max, lat_max
+name: cairo_giza
+label: Cairo + Giza
+country: Egypt
+bbox:
+- 30.8
+- 29.7
+- 31.9
+- 30.35
+governorates:
+- Cairo
+- Giza
+governorate_split:
+  lon: 31.215
+  west: Giza
+  east: Cairo
+  west_words:
+  - giza
+  - الجيزة
+  - october
+  - zayed
+  east_words:
+  - cairo
+  - القاهرة
+search_region:
+- Egypt
+- Cairo
+- Giza
+region_words:
+- egypt
+- cairo
+- giza
+- مصر
+- القاهرة
+- الجيزة
+data_dir: data                        # other areas default to data/<name>
+master_file: cairo_giza_businesses.csv
+overture_file: overture_cairo.parquet
+fsq_file: raw/fsq_cairo_giza.parquet
+# Maps query files already run for this area (their finished batches are remembered, so a re-run
+# only does what is left). Other areas use the files make_gmaps_queries.py writes to <data>/queries.
+maps_query_files: [raw/run_p1.txt, raw/run_p2.txt, raw/run_p3.txt, raw/run_p4.txt]
+export_prefix: Cairo_Giza_Business_Leads
+directory_cities:
+- Cairo
+- Giza
+districts:
+- name: Nasr City
+  governorate: Cairo
+  priority: 1
+- name: Heliopolis
+  governorate: Cairo
+  priority: 1
+- name: New Cairo
+  governorate: Cairo
+  priority: 1
+- name: Fifth Settlement
+  governorate: Cairo
+  priority: 1
+- name: Maadi
+  governorate: Cairo
+  priority: 1
+- name: Zamalek
+  governorate: Cairo
+  priority: 1
+- name: Downtown Cairo
+  governorate: Cairo
+  priority: 1
+- name: Mohandessin
+  governorate: Giza
+  priority: 1
+- name: Dokki
+  governorate: Giza
+  priority: 1
+- name: Sheikh Zayed
+  governorate: Giza
+  priority: 1
+- name: 6th of October City
+  governorate: Giza
+  priority: 1
+- name: Garden City
+  governorate: Cairo
+  priority: 2
+- name: Mokattam
+  governorate: Cairo
+  priority: 2
+- name: Rehab City
+  governorate: Cairo
+  priority: 2
+- name: Madinaty
+  governorate: Cairo
+  priority: 2
+- name: Shorouk City
+  governorate: Cairo
+  priority: 2
+- name: Obour City
+  governorate: Cairo
+  priority: 2
+- name: New Administrative Capital
+  governorate: Cairo
+  priority: 2
+- name: Agouza
+  governorate: Giza
+  priority: 2
+- name: Haram
+  governorate: Giza
+  priority: 2
+- name: Faisal
+  governorate: Giza
+  priority: 2
+- name: Hadayek El Ahram
+  governorate: Giza
+  priority: 2
+- name: Shubra
+  governorate: Cairo
+  priority: 3
+- name: Abbassia
+  governorate: Cairo
+  priority: 3
+- name: Ain Shams
+  governorate: Cairo
+  priority: 3
+- name: Helwan
+  governorate: Cairo
+  priority: 3
+- name: El Marg
+  governorate: Cairo
+  priority: 3
+- name: Sayeda Zeinab
+  governorate: Cairo
+  priority: 3
+- name: Imbaba
+  governorate: Giza
+  priority: 3
+- name: Giza Square
+  governorate: Giza
+  priority: 3
+- name: Haram Pyramids
+  governorate: Giza
+  priority: 3
+sectors:
+  Real Estate:
+  - subsector: Brokerage
+    query: real estate agency
+  - subsector: Brokerage
+    query: real estate broker
+  - subsector: Developer
+    query: real estate developer
+  - subsector: Developer
+    query: compound sales office
+  - subsector: Property Management
+    query: property management company
+  - subsector: Consultancy
+    query: real estate consultant
+  Clinics:
+  - subsector: Dental
+    query: dental clinic
+  - subsector: Dermatology & Cosmetic
+    query: dermatology clinic
+  - subsector: Dermatology & Cosmetic
+    query: cosmetic clinic
+  - subsector: Plastic Surgery
+    query: plastic surgery clinic
+  - subsector: Hair Transplant
+    query: hair transplant clinic
+  - subsector: Ophthalmology
+    query: eye clinic
+  - subsector: Pediatrics
+    query: pediatric clinic
+  - subsector: Gynecology & IVF
+    query: gynecology clinic
+  - subsector: Gynecology & IVF
+    query: IVF center
+  - subsector: Orthopedics
+    query: orthopedic clinic
+  - subsector: Physiotherapy
+    query: physiotherapy center
+  - subsector: Cardiology
+    query: cardiology clinic
+  - subsector: ENT
+    query: ENT clinic
+  - subsector: Nutrition
+    query: nutrition clinic
+  - subsector: Polyclinic
+    query: medical center
+  - subsector: Diagnostics
+    query: medical laboratory
+  - subsector: Diagnostics
+    query: radiology center
+  Restaurants:
+  - subsector: General
+    query: restaurant
+  - subsector: Fast Food
+    query: fast food restaurant
+  - subsector: Burger
+    query: burger restaurant
+  - subsector: Pizza
+    query: pizza restaurant
+  - subsector: Grill & Kebab
+    query: grill restaurant
+  - subsector: Seafood
+    query: seafood restaurant
+  - subsector: Egyptian
+    query: Egyptian restaurant
+  - subsector: Levantine
+    query: Lebanese restaurant
+  - subsector: Levantine
+    query: Syrian restaurant
+  - subsector: Italian
+    query: Italian restaurant
+  - subsector: Asian
+    query: sushi restaurant
+  - subsector: Asian
+    query: Asian restaurant
+  - subsector: Fine Dining
+    query: fine dining restaurant
+  - subsector: Cafe
+    query: cafe
+  - subsector: Bakery & Desserts
+    query: bakery
+  - subsector: Bakery & Desserts
+    query: dessert shop
+  Big Retail:
+  - subsector: Supermarket
+    query: supermarket
+  - subsector: Hypermarket
+    query: hypermarket
+  - subsector: Mall
+    query: shopping mall
+  - subsector: Department Store
+    query: department store
+  - subsector: Electronics
+    query: electronics store
+  - subsector: Home Appliances
+    query: home appliances store
+  - subsector: Mobile Phones
+    query: mobile phone store
+  - subsector: Furniture
+    query: furniture store
+  - subsector: Home Goods
+    query: home goods store
+  - subsector: Home Improvement
+    query: home improvement store
+  - subsector: Wholesale
+    query: wholesale store
+  - subsector: Pharmacy Chain
+    query: pharmacy
+  - subsector: Fashion
+    query: clothing store
+  - subsector: Sporting Goods
+    query: sporting goods store
+  - subsector: Baby & Kids
+    query: baby store

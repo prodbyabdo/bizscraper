@@ -1,0 +1,11 @@
+requests
+httpx
+beautifulsoup4
+dnspython
+duckdb
+pandas
+openpyxl
+# optional: re-fetch sites that block the plain crawler (c4a_fallback.py)
+crawl4ai
+PyYAML
+psutil
